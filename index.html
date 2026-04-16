@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetFlow — Smart Personal Finance</title>
+  <meta name="description" content="The free, private budget manager that lives in your browser. Multi-currency, beautiful charts, Excel & PDF export.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+
+<style>
+/* ── Reset & Base ──────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --primary: #3B82F6;
+  --primary-dark: #1D4ED8;
+  --secondary: #8B5CF6;
+  --accent: #06B6D4;
+  --success: #22C55E;
+  --dark: #0F172A;
+  --dark2: #1E293B;
+  --text: #E2E8F0;
+  --muted: #94A3B8;
+  --border: rgba(255,255,255,0.08);
+  --card-bg: rgba(255,255,255,0.04);
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--dark);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--dark); }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+
+/* ── Gradient background ───────────────────────────────────────────────────── */
+.bg-gradient {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(59,130,246,0.25) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 90% 50%, rgba(139,92,246,0.15) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 10% 80%, rgba(6,182,212,0.1) 0%, transparent 70%),
+    var(--dark);
+}
+
+/* ── Navbar ────────────────────────────────────────────────────────────────── */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; padding: 0 5%;
+  height: 68px;
+  background: rgba(15,23,42,0.75);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  transition: all .3s;
+}
+.navbar.scrolled { background: rgba(15,23,42,0.95); }
+.nav-logo { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 800; color: #fff; }
+.nav-logo-icon { font-size: 1.5rem; }
+.nav-logo span { background: linear-gradient(135deg, #3B82F6, #8B5CF6); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-links { display: flex; align-items: center; gap: 32px; margin: 0 auto; }
+.nav-links a { font-size: .875rem; font-weight: 500; color: var(--muted); transition: color .2s; }
+.nav-links a:hover { color: #fff; }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 20px; border-radius: 10px; font-size: .875rem; font-weight: 600; cursor: pointer; border: none; transition: all .2s; white-space: nowrap; }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-ghost:hover { color: #fff; background: rgba(255,255,255,.06); }
+.btn-outline { background: transparent; border: 1.5px solid rgba(255,255,255,.15); color: var(--text); }
+.btn-outline:hover { border-color: rgba(255,255,255,.4); color: #fff; }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 0 20px rgba(59,130,246,.35); }
+.btn-primary:hover { background: var(--primary-dark); box-shadow: 0 0 28px rgba(59,130,246,.5); transform: translateY(-1px); }
+.btn-gradient { background: linear-gradient(135deg, #3B82F6, #8B5CF6); color: #fff; box-shadow: 0 0 24px rgba(99,102,241,.4); }
+.btn-gradient:hover { box-shadow: 0 0 36px rgba(99,102,241,.6); transform: translateY(-2px); }
+.btn-lg { padding: 14px 32px; font-size: 1rem; border-radius: 12px; }
+.btn-full { width: 100%; }
+
+/* ── Hero ──────────────────────────────────────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 120px 5% 80px;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 99px;
+  background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.3);
+  font-size: .8rem; font-weight: 600; color: #60A5FA;
+  margin-bottom: 28px;
+  animation: fadeUp .6s ease both;
+}
+.hero-title {
+  font-size: clamp(2.4rem, 6vw, 5rem); font-weight: 900; line-height: 1.1;
+  letter-spacing: -.03em; color: #fff; margin-bottom: 22px;
+  animation: fadeUp .6s .1s ease both;
+}
+.hero-title .gradient-text {
+  background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 50%, #06B6D4 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  display: inline;
+}
+.hero-sub {
+  max-width: 600px; font-size: 1.1rem; color: var(--muted); line-height: 1.7;
+  margin-bottom: 36px; animation: fadeUp .6s .2s ease both;
+}
+.hero-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; animation: fadeUp .6s .3s ease both; margin-bottom: 60px; }
+.hero-stats { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; animation: fadeUp .6s .4s ease both; }
+.stat { text-align: center; }
+.stat-value { font-size: 1.6rem; font-weight: 800; color: #fff; }
+.stat-label { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+.stat-divider { width: 1px; background: var(--border); align-self: stretch; }
+
+/* ── App mockup ────────────────────────────────────────────────────────────── */
+.mockup-wrap {
+  width: 100%; max-width: 900px; margin: 64px auto 0;
+  animation: fadeUp .8s .5s ease both;
+}
+.mockup-browser {
+  background: var(--dark2); border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.05);
+  overflow: hidden;
+}
+.mockup-bar {
+  background: #0f172a; padding: 12px 16px;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.mockup-dot { width: 12px; height: 12px; border-radius: 50%; }
+.mockup-url {
+  flex: 1; background: rgba(255,255,255,.05); border-radius: 6px;
+  padding: 5px 12px; font-size: .75rem; color: var(--muted); margin: 0 10px; text-align: center;
+}
+.mockup-screen { padding: 16px; display: grid; grid-template-columns: 180px 1fr; gap: 12px; height: 360px; }
+.mock-sidebar { background: rgba(255,255,255,.03); border-radius: 10px; padding: 14px 10px; }
+.mock-logo { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; color: #3B82F6; padding: 0 4px 12px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+.mock-nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; font-size: .72rem; color: var(--muted); margin-bottom: 2px; }
+.mock-nav-item.active { background: rgba(59,130,246,.15); color: #60A5FA; font-weight: 600; }
+.mock-content { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.mock-kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.mock-kpi { border-radius: 10px; padding: 10px 12px; }
+.mock-kpi-label { font-size: .62rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+.mock-kpi-value { font-size: .95rem; font-weight: 800; margin-top: 3px; }
+.mock-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+.mock-chart { background: rgba(255,255,255,.03); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.mock-chart-title { font-size: .65rem; color: var(--muted); font-weight: 600; }
+.mock-bars { display: flex; align-items: flex-end; gap: 4px; height: 70px; }
+.mock-bar { flex: 1; border-radius: 4px 4px 0 0; min-height: 6px; }
+.mock-pie-ring { width: 60px; height: 60px; border-radius: 50%; margin: 4px auto; position: relative; }
+.mock-txn-list { display: flex; flex-direction: column; gap: 5px; }
+.mock-txn { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(255,255,255,.03); border-radius: 7px; }
+.mock-txn-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: .8rem; }
+.mock-txn-desc { flex: 1; }
+.mock-txn-name { font-size: .65rem; font-weight: 600; color: var(--text); }
+.mock-txn-date { font-size: .58rem; color: var(--muted); }
+.mock-txn-amt  { font-size: .72rem; font-weight: 700; }
+
+/* ── Section shared ────────────────────────────────────────────────────────── */
+section { padding: 100px 5%; }
+.section-tag { display: inline-block; font-size: .75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; }
+.section-title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; line-height: 1.2; color: #fff; margin-bottom: 16px; }
+.section-sub { font-size: 1rem; color: var(--muted); max-width: 560px; line-height: 1.7; margin-bottom: 56px; }
+.text-center { text-align: center; }
+.mx-auto { margin-left: auto; margin-right: auto; }
+
+/* ── Features grid ─────────────────────────────────────────────────────────── */
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.feature-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+  position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
+}
+.feature-card:hover { transform: translateY(-4px); border-color: rgba(59,130,246,.3); box-shadow: 0 12px 40px rgba(59,130,246,.12); }
+.feature-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
+.feature-title { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.feature-desc { font-size: .875rem; color: var(--muted); line-height: 1.7; }
+.feature-card.highlighted { background: linear-gradient(135deg, rgba(59,130,246,.1), rgba(139,92,246,.08)); border-color: rgba(59,130,246,.25); }
+
+/* ── How it works ──────────────────────────────────────────────────────────── */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; position: relative; }
+.step { text-align: center; padding: 32px 24px; position: relative; }
+.step-num {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; font-weight: 800; color: #fff;
+  margin: 0 auto 18px; box-shadow: 0 0 20px rgba(99,102,241,.4);
+}
+.step-title { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.step-desc  { font-size: .875rem; color: var(--muted); line-height: 1.7; }
+
+/* ── Currencies ────────────────────────────────────────────────────────────── */
+.currencies-track {
+  display: flex; gap: 12px; overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+.currencies-inner { display: flex; gap: 12px; animation: scrollLeft 30s linear infinite; }
+.currencies-inner:hover { animation-play-state: paused; }
+.currency-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 99px; padding: 8px 16px;
+  font-size: .82rem; font-weight: 600; color: var(--text);
+  white-space: nowrap; flex-shrink: 0;
+  transition: border-color .2s, background .2s;
+}
+.currency-pill:hover { border-color: var(--primary); background: rgba(59,130,246,.08); }
+
+/* ── CTA ───────────────────────────────────────────────────────────────────── */
+.cta-section {
+  text-align: center;
+  background: linear-gradient(135deg, rgba(59,130,246,.08), rgba(139,92,246,.06));
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.cta-section .section-title { font-size: clamp(1.6rem, 4vw, 2.4rem); }
+
+/* ── Footer ────────────────────────────────────────────────────────────────── */
+footer {
+  padding: 40px 5%; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+}
+.footer-logo { font-size: 1rem; font-weight: 700; color: #fff; }
+.footer-note { font-size: .8rem; color: var(--muted); }
+
+/* ── Modal ─────────────────────────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,.7); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; pointer-events: none;
+  transition: opacity .2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: #1E293B; border: 1px solid rgba(255,255,255,.1);
+  border-radius: 20px; width: 100%; max-width: 440px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.6);
+  transform: translateY(20px) scale(.97);
+  transition: transform .2s;
+  overflow: hidden;
+}
+.modal-overlay.open .modal { transform: none; }
+.modal-top {
+  padding: 28px 28px 0;
+  text-align: center;
+}
+.modal-emoji { font-size: 2.8rem; margin-bottom: 10px; }
+.modal-title { font-size: 1.4rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
+.modal-sub   { font-size: .875rem; color: var(--muted); margin-bottom: 24px; }
+.modal-body  { padding: 0 28px 24px; }
+.modal-tabs  { display: flex; background: rgba(0,0,0,.3); border-radius: 10px; padding: 4px; margin-bottom: 24px; gap: 4px; }
+.modal-tab   { flex: 1; padding: 8px; border-radius: 7px; border: none; background: transparent; color: var(--muted); font-size: .875rem; font-weight: 600; cursor: pointer; transition: all .2s; }
+.modal-tab.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(59,130,246,.4); }
+.form-field  { margin-bottom: 14px; }
+.form-label  { display: block; font-size: .8rem; font-weight: 600; color: #94A3B8; margin-bottom: 6px; }
+.form-input  {
+  width: 100%; padding: 11px 14px; border-radius: 10px;
+  background: rgba(0,0,0,.3); border: 1.5px solid rgba(255,255,255,.1);
+  color: #fff; font-size: .9rem; font-family: inherit; outline: none;
+  transition: border-color .2s;
+}
+.form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+.form-input::placeholder { color: #475569; }
+.form-input.error { border-color: #EF4444; }
+.error-box {
+  background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3);
+  border-radius: 9px; padding: 10px 14px; font-size: .83rem; color: #FCA5A5;
+  margin-bottom: 14px; display: none;
+}
+.error-box.show { display: block; }
+.success-box {
+  background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.3);
+  border-radius: 9px; padding: 10px 14px; font-size: .83rem; color: #86EFAC;
+  margin-bottom: 14px; display: none; text-align: center;
+}
+.success-box.show { display: block; }
+.modal-divider { text-align: center; color: var(--muted); font-size: .78rem; margin: 14px 0; position: relative; }
+.modal-divider::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(255,255,255,.08); }
+.modal-divider span { background: #1E293B; padding: 0 12px; position: relative; }
+.modal-footer-link { text-align: center; font-size: .82rem; color: var(--muted); padding: 14px 28px; border-top: 1px solid rgba(255,255,255,.06); }
+.modal-footer-link a { color: var(--primary); font-weight: 600; cursor: pointer; }
+.modal-footer-link a:hover { text-decoration: underline; }
+.modal-close-btn {
+  position: absolute; top: 16px; right: 16px;
+  width: 32px; height: 32px; border-radius: 8px;
+  border: none; background: rgba(255,255,255,.07); color: var(--muted);
+  cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.modal-close-btn:hover { background: rgba(255,255,255,.14); color: #fff; }
+
+/* ── Password strength ─────────────────────────────────────────────────────── */
+.pwd-strength { margin-top: 6px; }
+.pwd-bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+.pwd-fill { height: 100%; border-radius: 99px; transition: width .3s, background .3s; width: 0; }
+.pwd-label { font-size: .72rem; margin-top: 4px; color: var(--muted); }
+
+/* ── Animations ────────────────────────────────────────────────────────────── */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes scrollLeft { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.5; } }
+.animate-on-scroll { opacity: 0; transform: translateY(32px); transition: opacity .6s ease, transform .6s ease; }
+.animate-on-scroll.visible { opacity: 1; transform: none; }
+
+/* ── Responsive ────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .mockup-screen { grid-template-columns: 1fr; height: auto; }
+  .mock-sidebar { display: none; }
+  .mock-kpi-row { grid-template-columns: 1fr 1fr; }
+  .hero-stats .stat-divider { display: none; }
+}
+</style>
+</head>
+<body class="bg-gradient">
+
+<!-- ── NAVBAR ──────────────────────────────────────────────────────────────── -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <span class="nav-logo-icon">💰</span>
+    <span>BudgetFlow</span>
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How it works</a>
+    <a href="#currencies">Currencies</a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-ghost" onclick="openModal('login')">Log in</button>
+    <button class="btn btn-primary" onclick="openModal('signup')">Get Started Free</button>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-badge">✨ 100% Free · No account needed · Works offline</div>
+
+  <h1 class="hero-title">
+    Your money,<br>
+    <span class="gradient-text">beautifully managed.</span>
+  </h1>
+
+  <p class="hero-sub">
+    Track income, expenses and budgets across multiple currencies. Export to Excel and PDF. Everything stays private — stored right in your browser.
+  </p>
+
+  <div class="hero-ctas">
+    <button class="btn btn-gradient btn-lg" onclick="openModal('signup')">
+      🚀 Start for Free
+    </button>
+    <button class="btn btn-outline btn-lg" onclick="openModal('login')">
+      Log in to my account
+    </button>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-value">27</div><div class="stat-label">Currencies</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><div class="stat-value">100%</div><div class="stat-label">Private</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><div class="stat-value">3</div><div class="stat-label">Export formats</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><div class="stat-value">∞</div><div class="stat-label">Transactions</div></div>
+  </div>
+
+  <!-- App Mockup -->
+  <div class="mockup-wrap">
+    <div class="mockup-browser">
+      <div class="mockup-bar">
+        <div class="mockup-dot" style="background:#FF5F57"></div>
+        <div class="mockup-dot" style="background:#FFBD2E"></div>
+        <div class="mockup-dot" style="background:#28C840"></div>
+        <div class="mockup-url">localhost:8080/app.html</div>
+      </div>
+      <div class="mockup-screen">
+        <!-- Sidebar -->
+        <div class="mock-sidebar">
+          <div class="mock-logo">💰 BudgetFlow</div>
+          <div class="mock-nav-item active">📊 Dashboard</div>
+          <div class="mock-nav-item">💳 Transactions</div>
+          <div class="mock-nav-item">🏦 Accounts</div>
+          <div class="mock-nav-item">🎯 Budgets</div>
+          <div class="mock-nav-item">📈 Reports</div>
+          <div class="mock-nav-item">🔄 Recurring</div>
+          <div class="mock-nav-item">⚙️ Settings</div>
+        </div>
+        <!-- Content -->
+        <div class="mock-content">
+          <div class="mock-kpi-row">
+            <div class="mock-kpi" style="background:rgba(59,130,246,.15)">
+              <div class="mock-kpi-label" style="color:#60A5FA">Balance</div>
+              <div class="mock-kpi-value" style="color:#60A5FA">$12,840</div>
+            </div>
+            <div class="mock-kpi" style="background:rgba(34,197,94,.12)">
+              <div class="mock-kpi-label" style="color:#4ADE80">Income</div>
+              <div class="mock-kpi-value" style="color:#4ADE80">$4,200</div>
+            </div>
+            <div class="mock-kpi" style="background:rgba(239,68,68,.12)">
+              <div class="mock-kpi-label" style="color:#F87171">Expenses</div>
+              <div class="mock-kpi-value" style="color:#F87171">$1,640</div>
+            </div>
+            <div class="mock-kpi" style="background:rgba(139,92,246,.12)">
+              <div class="mock-kpi-label" style="color:#C084FC">Savings</div>
+              <div class="mock-kpi-value" style="color:#C084FC">61%</div>
+            </div>
+          </div>
+          <div class="mock-charts">
+            <div class="mock-chart">
+              <div class="mock-chart-title">INCOME VS EXPENSES</div>
+              <div class="mock-bars">
+                <div class="mock-bar" style="height:55%;background:rgba(34,197,94,.7)"></div>
+                <div class="mock-bar" style="height:35%;background:rgba(239,68,68,.7)"></div>
+                <div class="mock-bar" style="height:70%;background:rgba(34,197,94,.7)"></div>
+                <div class="mock-bar" style="height:45%;background:rgba(239,68,68,.7)"></div>
+                <div class="mock-bar" style="height:80%;background:rgba(34,197,94,.7)"></div>
+                <div class="mock-bar" style="height:30%;background:rgba(239,68,68,.7)"></div>
+                <div class="mock-bar" style="height:65%;background:rgba(34,197,94,.7)"></div>
+                <div class="mock-bar" style="height:40%;background:rgba(239,68,68,.7)"></div>
+              </div>
+            </div>
+            <div class="mock-chart">
+              <div class="mock-chart-title">RECENT TRANSACTIONS</div>
+              <div class="mock-txn-list">
+                <div class="mock-txn">
+                  <div class="mock-txn-icon" style="background:rgba(34,197,94,.2)">💼</div>
+                  <div class="mock-txn-desc"><div class="mock-txn-name">Salary</div><div class="mock-txn-date">Today</div></div>
+                  <div class="mock-txn-amt" style="color:#4ADE80">+$3,500</div>
+                </div>
+                <div class="mock-txn">
+                  <div class="mock-txn-icon" style="background:rgba(239,68,68,.2)">🏠</div>
+                  <div class="mock-txn-desc"><div class="mock-txn-name">Rent</div><div class="mock-txn-date">Yesterday</div></div>
+                  <div class="mock-txn-amt" style="color:#F87171">-$800</div>
+                </div>
+                <div class="mock-txn">
+                  <div class="mock-txn-icon" style="background:rgba(255,165,0,.2)">🍽️</div>
+                  <div class="mock-txn-desc"><div class="mock-txn-name">Groceries</div><div class="mock-txn-date">Apr 14</div></div>
+                  <div class="mock-txn-amt" style="color:#F87171">-$120</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ─────────────────────────────────────────────────────────────── -->
+<section id="features">
+  <div class="text-center animate-on-scroll">
+    <div class="section-tag">Features</div>
+    <h2 class="section-title">Everything you need to manage your money</h2>
+    <p class="section-sub mx-auto">Built for people who want full control over their finances — without subscriptions, cloud storage, or privacy trade-offs.</p>
+  </div>
+  <div class="features-grid animate-on-scroll">
+    <div class="feature-card highlighted">
+      <span class="feature-icon">🌍</span>
+      <div class="feature-title">27 Currencies</div>
+      <div class="feature-desc">Track expenses in USD, EUR, GBP, JPY, MAD, DZD, TND and 20 more. Auto-converts to your base currency for totals.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📊</span>
+      <div class="feature-title">Beautiful Charts</div>
+      <div class="feature-desc">Monthly income vs expense bars, balance trend lines, category donut charts — all interactive and in real time.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📤</span>
+      <div class="feature-title">Export to Excel & PDF</div>
+      <div class="feature-desc">One-click export to styled PDF reports or multi-sheet Excel workbooks. Share with your accountant or keep for your records.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📥</span>
+      <div class="feature-title">Import from CSV & Excel</div>
+      <div class="feature-desc">Import your existing transaction history from any spreadsheet. Preview before committing, with row-by-row validation.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🎯</span>
+      <div class="feature-title">Budget Tracking</div>
+      <div class="feature-desc">Set monthly, quarterly or yearly spending limits per category. Get alerts when you're approaching or over budget.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔄</span>
+      <div class="feature-title">Recurring Transactions</div>
+      <div class="feature-desc">Set up salary, rent, subscriptions and bills once. They're automatically added on schedule when you open the app.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🏦</span>
+      <div class="feature-title">Multiple Accounts</div>
+      <div class="feature-desc">Manage checking, savings, cash, credit cards and investments separately. Transfer between accounts with one click.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔒</span>
+      <div class="feature-title">100% Private</div>
+      <div class="feature-desc">All data lives in your browser's localStorage. Nothing is sent to any server. Your financial data never leaves your device.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🌙</span>
+      <div class="feature-title">Dark & Light Mode</div>
+      <div class="feature-desc">Switch between a clean light theme and a beautiful dark mode. Your preference is saved automatically.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ─────────────────────────────────────────────────────────── -->
+<section id="how-it-works" style="background:rgba(255,255,255,.015);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="text-center animate-on-scroll">
+    <div class="section-tag">How it works</div>
+    <h2 class="section-title">Up and running in 60 seconds</h2>
+    <p class="section-sub mx-auto">No installation, no subscription, no credit card. Just open and start tracking.</p>
+  </div>
+  <div class="steps animate-on-scroll">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-title">Create your free account</div>
+      <div class="step-desc">Sign up with a name, email and password. Your account is stored locally — only you can access it.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-title">Add your accounts & currencies</div>
+      <div class="step-desc">Set up your bank accounts, cash wallets and credit cards. Choose your base currency from 27 options.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-title">Log transactions</div>
+      <div class="step-desc">Add income and expenses manually, import from CSV/Excel, or set up recurring rules for automatic entries.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-title">Analyse & export</div>
+      <div class="step-desc">View charts, track budgets, generate reports, and export to Excel or PDF at any time.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CURRENCIES ───────────────────────────────────────────────────────────── -->
+<section id="currencies">
+  <div class="text-center animate-on-scroll">
+    <div class="section-tag">Multi-Currency</div>
+    <h2 class="section-title">27 currencies supported</h2>
+    <p class="section-sub mx-auto">From the US Dollar to the Moroccan Dirham — track and convert between any currency automatically.</p>
+  </div>
+  <div class="currencies-track animate-on-scroll">
+    <div class="currencies-inner" id="currencies-inner"></div>
+  </div>
+</section>
+
+<!-- ── CTA ──────────────────────────────────────────────────────────────────── -->
+<section class="cta-section animate-on-scroll">
+  <div class="section-tag">Get Started</div>
+  <h2 class="section-title">Take control of your finances today</h2>
+  <p class="section-sub mx-auto">Free, private, and works offline. No credit card, no subscription, no cloud.</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <button class="btn btn-gradient btn-lg" onclick="openModal('signup')">🚀 Create Free Account</button>
+    <button class="btn btn-outline btn-lg" onclick="openModal('login')">Log in →</button>
+  </div>
+</section>
+
+<!-- ── FOOTER ───────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">💰 BudgetFlow</div>
+  <div class="footer-note">All data stored locally in your browser · No server · No tracking</div>
+  <div style="font-size:.8rem;color:var(--muted)">© 2025 BudgetFlow</div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODALS                                                                    -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+
+<!-- Auth Modal -->
+<div class="modal-overlay" id="auth-overlay" onclick="overlayClick(event)">
+  <div class="modal" style="position:relative">
+    <button class="modal-close-btn" onclick="closeModal()">✕</button>
+
+    <!-- Top branding -->
+    <div class="modal-top">
+      <div class="modal-emoji">💰</div>
+      <div class="modal-title" id="modal-main-title">Welcome to BudgetFlow</div>
+      <div class="modal-sub"  id="modal-main-sub">Sign in or create your free account</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab active" id="tab-login"  onclick="switchTab('login')">Log in</button>
+        <button class="modal-tab"        id="tab-signup" onclick="switchTab('signup')">Sign up</button>
+      </div>
+
+      <!-- Error / Success -->
+      <div class="error-box"   id="auth-error"></div>
+      <div class="success-box" id="auth-success"></div>
+
+      <!-- LOGIN form -->
+      <div id="form-login">
+        <div class="form-field">
+          <label class="form-label">Email address</label>
+          <input type="email" class="form-input" id="login-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="login-password" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <button class="btn btn-primary btn-full" style="margin-top:8px;padding:12px" onclick="doLogin()" id="login-btn">
+          Log in →
+        </button>
+      </div>
+
+      <!-- SIGNUP form -->
+      <div id="form-signup" style="display:none">
+        <div class="form-field">
+          <label class="form-label">Your name</label>
+          <input type="text" class="form-input" id="signup-name" placeholder="e.g. Alex Johnson" autocomplete="name">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Email address</label>
+          <input type="email" class="form-input" id="signup-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="signup-password" placeholder="Min. 6 characters" autocomplete="new-password" oninput="checkStrength(this.value)" onkeydown="if(event.key==='Enter')doSignup()">
+          <div class="pwd-strength">
+            <div class="pwd-bar"><div class="pwd-fill" id="pwd-fill"></div></div>
+            <div class="pwd-label" id="pwd-label"></div>
+          </div>
+        </div>
+        <button class="btn btn-gradient btn-full" style="margin-top:8px;padding:12px" onclick="doSignup()" id="signup-btn">
+          Create free account 🚀
+        </button>
+        <p style="font-size:.75rem;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6">
+          🔒 Your data never leaves your browser.<br>No email verification required.
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer switch link -->
+    <div class="modal-footer-link" id="modal-switch-link">
+      Don't have an account? <a onclick="switchTab('signup')">Sign up free</a>
+    </div>
+  </div>
+</div>
+
+<!-- scripts -->
+<script src="js/auth.js"></script>
+<script>
+// ── Check if already logged in ─────────────────────────────────────────────
+(function() {
+  const s = Auth.getSession();
+  if (s) window.location.href = 'app.html';
+})();
+
+// ── Currencies marquee ────────────────────────────────────────────────────
+const CURRENCIES_DISPLAY = [
+  {flag:'🇺🇸',code:'USD',name:'Dollar'},   {flag:'🇪🇺',code:'EUR',name:'Euro'},
+  {flag:'🇬🇧',code:'GBP',name:'Pound'},    {flag:'🇯🇵',code:'JPY',name:'Yen'},
+  {flag:'🇨🇦',code:'CAD',name:'Dollar'},   {flag:'🇦🇺',code:'AUD',name:'Dollar'},
+  {flag:'🇨🇭',code:'CHF',name:'Franc'},    {flag:'🇨🇳',code:'CNY',name:'Yuan'},
+  {flag:'🇮🇳',code:'INR',name:'Rupee'},    {flag:'🇧🇷',code:'BRL',name:'Real'},
+  {flag:'🇲🇽',code:'MXN',name:'Peso'},     {flag:'🇰🇷',code:'KRW',name:'Won'},
+  {flag:'🇸🇬',code:'SGD',name:'Dollar'},   {flag:'🇭🇰',code:'HKD',name:'Dollar'},
+  {flag:'🇲🇦',code:'MAD',name:'Dirham'},   {flag:'🇩🇿',code:'DZD',name:'Dinar'},
+  {flag:'🇹🇳',code:'TND',name:'Dinar'},    {flag:'🇦🇪',code:'AED',name:'Dirham'},
+  {flag:'🇸🇦',code:'SAR',name:'Riyal'},    {flag:'🇹🇷',code:'TRY',name:'Lira'},
+  {flag:'🇵🇱',code:'PLN',name:'Złoty'},    {flag:'🇹🇭',code:'THB',name:'Baht'},
+  {flag:'🇿🇦',code:'ZAR',name:'Rand'},     {flag:'🇳🇴',code:'NOK',name:'Krone'},
+  {flag:'🇸🇪',code:'SEK',name:'Krona'},    {flag:'🇩🇰',code:'DKK',name:'Krone'},
+  {flag:'🇳🇿',code:'NZD',name:'Dollar'},
+];
+(function buildMarquee() {
+  const inner = document.getElementById('currencies-inner');
+  const doubled = [...CURRENCIES_DISPLAY, ...CURRENCIES_DISPLAY]; // duplicate for seamless loop
+  inner.innerHTML = doubled.map(c =>
+    `<div class="currency-pill">${c.flag} <strong>${c.code}</strong> ${c.name}</div>`
+  ).join('');
+})();
+
+// ── Scroll effects ────────────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+  document.querySelectorAll('.animate-on-scroll').forEach(el => {
+    if (el.getBoundingClientRect().top < window.innerHeight - 80) el.classList.add('visible');
+  });
+});
+// Trigger once on load
+document.querySelectorAll('.animate-on-scroll').forEach(el => {
+  if (el.getBoundingClientRect().top < window.innerHeight - 80) el.classList.add('visible');
+});
+
+// ── Modal logic ───────────────────────────────────────────────────────────
+function openModal(tab) {
+  switchTab(tab || 'login');
+  document.getElementById('auth-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => {
+    const el = tab === 'signup' ? document.getElementById('signup-name') : document.getElementById('login-email');
+    if (el) el.focus();
+  }, 200);
+}
+function closeModal() {
+  document.getElementById('auth-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  clearErrors();
+}
+function overlayClick(e) { if (e.target === e.currentTarget) closeModal(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('form-login').style.display  = isLogin ? '' : 'none';
+  document.getElementById('form-signup').style.display = isLogin ? 'none' : '';
+  document.getElementById('tab-login').classList.toggle('active',  isLogin);
+  document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+  document.getElementById('modal-switch-link').innerHTML = isLogin
+    ? 'Don\'t have an account? <a onclick="switchTab(\'signup\')">Sign up free</a>'
+    : 'Already have an account? <a onclick="switchTab(\'login\')">Log in</a>';
+  clearErrors();
+}
+
+function clearErrors() {
+  const e = document.getElementById('auth-error');
+  const s = document.getElementById('auth-success');
+  e.classList.remove('show'); e.textContent = '';
+  s.classList.remove('show'); s.textContent = '';
+}
+function showError(msg) {
+  const e = document.getElementById('auth-error');
+  e.textContent = '⚠ ' + msg; e.classList.add('show');
+  document.getElementById('auth-success').classList.remove('show');
+}
+function showSuccess(msg) {
+  const s = document.getElementById('auth-success');
+  s.innerHTML = '✅ ' + msg; s.classList.add('show');
+  document.getElementById('auth-error').classList.remove('show');
+}
+function setLoading(btnId, loading) {
+  const b = document.getElementById(btnId);
+  b.disabled   = loading;
+  b.style.opacity = loading ? '.7' : '1';
+}
+
+// ── Auth actions ──────────────────────────────────────────────────────────
+function doLogin() {
+  clearErrors();
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-password').value;
+  if (!email || !pass) { showError('Please fill in all fields.'); return; }
+  setLoading('login-btn', true);
+  setTimeout(() => { // slight delay for UX
+    const res = Auth.login(email, pass);
+    setLoading('login-btn', false);
+    if (res.error) { showError(res.error); return; }
+    showSuccess(`Welcome back, ${res.session.name}! Redirecting…`);
+    setTimeout(() => { window.location.href = 'app.html'; }, 900);
+  }, 400);
+}
+
+function doSignup() {
+  clearErrors();
+  const name  = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const pass  = document.getElementById('signup-password').value;
+  if (!name || !email || !pass) { showError('Please fill in all fields.'); return; }
+  setLoading('signup-btn', true);
+  setTimeout(() => {
+    const res = Auth.signup(name, email, pass);
+    setLoading('signup-btn', false);
+    if (res.error) { showError(res.error); return; }
+    showSuccess(`Account created! Welcome, ${name}! Redirecting…`);
+    setTimeout(() => { window.location.href = 'app.html'; }, 900);
+  }, 400);
+}
+
+// ── Password strength ─────────────────────────────────────────────────────
+function checkStrength(val) {
+  let score = 0;
+  if (val.length >= 6)  score++;
+  if (val.length >= 10) score++;
+  if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+  if (/\d/.test(val)) score++;
+  if (/[^a-zA-Z0-9]/.test(val)) score++;
+  const fill  = document.getElementById('pwd-fill');
+  const label = document.getElementById('pwd-label');
+  const levels = [
+    { w: '0%',   c: 'transparent', t: '' },
+    { w: '25%',  c: '#EF4444',     t: 'Weak' },
+    { w: '50%',  c: '#F59E0B',     t: 'Fair' },
+    { w: '75%',  c: '#3B82F6',     t: 'Good' },
+    { w: '100%', c: '#22C55E',     t: 'Strong 💪' },
+  ];
+  const lvl = levels[Math.min(score, 4)];
+  fill.style.width      = val ? lvl.w : '0%';
+  fill.style.background = lvl.c;
+  label.textContent     = val ? lvl.t : '';
+  label.style.color     = lvl.c;
+}
+</script>
+</body>
+</html>
