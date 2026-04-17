@@ -18,7 +18,7 @@ $listener.Prefixes.Add($url)
 $listener.Start()
 
 Write-Host ""
-Write-Host "  BudgetFlow server running!" -ForegroundColor Green
+Write-Host "  KoinCLICK server running!" -ForegroundColor Green
 Write-Host "  Open: http://localhost:$port" -ForegroundColor Cyan
 Write-Host "  Press Ctrl+C to stop." -ForegroundColor Gray
 Write-Host ""

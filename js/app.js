@@ -109,14 +109,14 @@ const App = (() => {
       </div>`).join('');
 
     return `
-      <div class="sidebar-logo"><span>💰</span>BudgetFlow</div>
+      <div class="sidebar-logo"><span>💰</span>KoinCLICK</div>
       <div class="sidebar-nav">
         <div class="nav-section-title">Main</div>
         ${links(nav)}
         <div class="nav-section-title">Manage</div>
         ${links(nav2)}
       </div>
-      <div class="sidebar-footer">BudgetFlow v1.0 &nbsp;·&nbsp; ${new Date().getFullYear()}</div>`;
+      <div class="sidebar-footer">KoinCLICK v1.0 &nbsp;·&nbsp; ${new Date().getFullYear()}</div>`;
   }
 
   // ── Header ────────────────────────────────────────────────────────────────
@@ -131,7 +131,7 @@ const App = (() => {
 
     return `
       <button class="icon-btn" id="mobile-menu-btn" onclick="App.toggleMobileMenu()" style="display:none">☰</button>
-      <div class="header-title">${pageTitles[currentPage]||'BudgetFlow'}</div>
+      <div class="header-title">${pageTitles[currentPage]||'KoinCLICK'}</div>
       <div class="header-actions">
         <div class="search-wrapper">
           <span class="search-icon">🔍</span>
@@ -844,7 +844,7 @@ ${tabContent}`;
     <div class="card-header"><span class="card-title">About</span></div>
     <div class="card-body">
       <div style="font-size:.875rem;line-height:1.8;color:#64748b">
-        <div>💰 <strong style="color:#1e293b">BudgetFlow v1.0</strong></div>
+        <div>💰 <strong style="color:#1e293b">KoinCLICK v1.0</strong></div>
         <div>🌍 27 currencies supported</div>
         <div>📊 Excel &amp; PDF export</div>
         <div>🔒 All data stored locally</div>
@@ -1592,7 +1592,7 @@ ${tabContent}`;
   }
 
   function doLogout() {
-    confirmDialog('Log out of BudgetFlow?', () => {
+    confirmDialog('Log out of KoinCLICK?', () => {
       if (typeof Auth !== 'undefined') Auth.logout();
       else window.location.href = 'index.html';
     });
@@ -1637,7 +1637,7 @@ ${tabContent}`;
     updateMobileBtn();
     window.addEventListener('resize', updateMobileBtn);
 
-    console.log('BudgetFlow initialized ✅');
+    console.log('KoinCLICK initialized ✅');
   }
 
   // Public API

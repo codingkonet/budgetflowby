@@ -1,8 +1,8 @@
-# 💰 BudgetFlow
+# 💰 KoinCLICK
 
 A free, private, multi-currency personal budget manager that runs entirely in your browser — no server, no cloud, no subscription.
 
-![BudgetFlow](https://img.shields.io/badge/version-1.0-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Offline](https://img.shields.io/badge/works-offline-brightgreen)
+![KoinCLICK](https://img.shields.io/badge/version-1.0-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Offline](https://img.shields.io/badge/works-offline-brightgreen)
 
 ## ✨ Features
 
