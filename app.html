@@ -45,6 +45,34 @@
 <!-- Confirm dialog (static, reused) -->
 <div id="confirm-modal-container"></div>
 
+<!-- AI Assistant — floating chat -->
+<button id="ai-fab" class="ai-fab" title="Ask your AI financial assistant" onclick="AIChat.toggle()">
+  <span class="ai-fab-icon">🤖</span>
+  <span class="ai-fab-pulse"></span>
+</button>
+<div id="ai-chat-panel" class="ai-chat-panel" aria-hidden="true">
+  <div class="ai-chat-header">
+    <div class="ai-chat-title">
+      <span class="ai-chat-avatar">🤖</span>
+      <div>
+        <div class="ai-chat-name">Financial Assistant</div>
+        <div class="ai-chat-status"><span class="ai-status-dot"></span> Ready · runs locally</div>
+      </div>
+    </div>
+    <div class="ai-chat-actions">
+      <button class="icon-btn" title="Clear chat" onclick="AIChat.clear()">🧹</button>
+      <button class="icon-btn" title="Close" onclick="AIChat.close()">✕</button>
+    </div>
+  </div>
+  <div id="ai-chat-messages" class="ai-chat-messages"></div>
+  <div id="ai-chat-suggestions" class="ai-chat-suggestions"></div>
+  <form id="ai-chat-form" class="ai-chat-form" onsubmit="return AIChat.onSubmit(event)">
+    <input id="ai-chat-input" class="ai-chat-input" type="text"
+           placeholder="Ask about your finances…" autocomplete="off" />
+    <button type="submit" class="ai-chat-send" title="Send">➤</button>
+  </form>
+</div>
+
 <!-- ─── CDN LIBRARIES ─────────────────────────────────────── -->
 
 <!-- Chart.js -->
@@ -66,6 +94,9 @@
 <script src="js/charts.js"></script>
 <script src="js/export.js"></script>
 <script src="js/import.js"></script>
+<script src="js/insights.js"></script>
+<script src="js/ai-agent.js"></script>
+<script src="js/ai-chat.js"></script>
 <script src="js/app.js"></script>
 
 <!-- Bootstrap -->

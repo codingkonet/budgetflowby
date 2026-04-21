@@ -1637,12 +1637,25 @@ ${tabContent}`;
     updateMobileBtn();
     window.addEventListener('resize', updateMobileBtn);
 
+    // Boot the AI financial assistant
+    if (typeof AIChat !== 'undefined') AIChat.init();
+
+    // Keyboard shortcut: Cmd/Ctrl+K toggles the AI chat
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (typeof AIChat !== 'undefined') AIChat.toggle();
+      }
+    });
+
     console.log('KoinCLICK initialized ✅');
   }
 
+  function refresh() { renderMain(); }
+
   // Public API
   return {
-    init, navigate, toggleMobileMenu,
+    init, refresh, navigate, toggleMobileMenu,
     openTxnModal, switchTxnType, saveTxn, deleteTxn,
     openAcctModal, pickAcctColor, saveAcct, deleteAcct, viewAccount,
     openTransferModal, saveTransfer,

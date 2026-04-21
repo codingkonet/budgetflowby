@@ -71,13 +71,13 @@ const Insights = (() => {
     for (let i = months - 1; i >= 0; i--) {
       const date = new Date();
       date.setMonth(date.getMonth() - i);
-      const key = ${'$'}{date.getFullYear()}-{String(date.getMonth() + 1).padStart(2, '0')};
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       monthlyData[key] = { income: 0, expense: 0, net: 0 };
     }
 
     txns.forEach(t => {
       const tDate = new Date(t.date);
-      const key = ${'$'}{tDate.getFullYear()}-{String(tDate.getMonth() + 1).padStart(2, '0')};
+      const key = `${tDate.getFullYear()}-${String(tDate.getMonth() + 1).padStart(2, '0')}`;
       if (monthlyData[key]) {
         if (t.type === 'income') monthlyData[key].income += t.amount;
         if (t.type === 'expense') monthlyData[key].expense += t.amount;
@@ -110,13 +110,14 @@ const Insights = (() => {
       const recentAvg = recent.reduce((a, b) => a + b.amount, 0) / recent.length;
 
       if (recentAvg > avg * sensitivity) {
+        const increase = ((recentAvg - avg) / avg * 100).toFixed(1);
         anomalies.push({
           category: cat.name,
           type: 'increase',
           current: recentAvg,
           baseline: avg,
-          increase: ((recentAvg - avg) / avg * 100).toFixed(1),
-          message: Spending on {cat.name} increased {anomalies.increase}% recently
+          increase,
+          message: `Spending on ${cat.name} increased ${increase}% recently`,
         });
       }
     });
@@ -135,20 +136,21 @@ const Insights = (() => {
     const categories = analyzeCategorySpending(3);
     const monthlyTrend = getMonthlyTrend(6);
     const budgets = Store.getBudgets();
+    const baseCur = Store.getSettings().baseCurrency;
 
     // Recommendation 1: Overspending categories
     categories.slice(0, 3).forEach(cat => {
       const budget = budgets.find(b => b.categoryId === cat.id);
-      if (budget && cat.total > budget.limit) {
-        const overspend = ((cat.total - budget.limit) / budget.limit * 100).toFixed(0);
+      if (budget && cat.total > budget.amount) {
+        const overspend = ((cat.total - budget.amount) / budget.amount * 100).toFixed(0);
         recommendations.push({
           priority: 'high',
-          icon: '??',
-          title: Over Budget: {cat.name},
-          description: You've exceeded the budget by {overspend}%,
-          action: Review and reduce {cat.name} spending,
+          icon: '🚨',
+          title: `Over Budget: ${cat.name}`,
+          description: `You've exceeded the budget by ${overspend}%`,
+          action: `Review and reduce ${cat.name} spending`,
           category: cat.name,
-          amount: cat.total - budget.limit
+          amount: cat.total - budget.amount,
         });
       }
     });
@@ -158,12 +160,12 @@ const Insights = (() => {
     anomalies.forEach(anomaly => {
       recommendations.push({
         priority: 'medium',
-        icon: '??',
-        title: Spending Spike: {anomaly.category},
-        description: ${'$'}{anomaly.category} spending increased {anomaly.increase}% recently,
-        action: Check recent {anomaly.category} transactions,
+        icon: '📈',
+        title: `Spending Spike: ${anomaly.category}`,
+        description: `${anomaly.category} spending increased ${anomaly.increase}% recently`,
+        action: `Check recent ${anomaly.category} transactions`,
         category: anomaly.category,
-        amount: anomaly.current
+        amount: anomaly.current,
       });
     });
 
@@ -178,35 +180,37 @@ const Insights = (() => {
         const totalSavings = potential.reduce((sum, p) => sum + p.savings, 0);
         recommendations.push({
           priority: 'low',
-          icon: '??',
+          icon: '💰',
           title: 'Savings Opportunity',
-          description: Cutting 10% from top categories could save {formatCurrency(totalSavings)}/month,
+          description: `Cutting 10% from top categories could save ${formatCurrency(totalSavings, baseCur)}/month`,
           action: 'Review spending habits and find cost-saving alternatives',
-          amount: totalSavings
+          amount: totalSavings,
         });
       }
     }
 
     // Recommendation 4: Income vs Expense balance
     const monthTrends = Object.values(monthlyTrend);
-    const avgNet = monthTrends.reduce((sum, m) => sum + m.net, 0) / monthTrends.length;
+    const avgNet = monthTrends.length
+      ? monthTrends.reduce((sum, m) => sum + m.net, 0) / monthTrends.length
+      : 0;
     if (avgNet < 0) {
       recommendations.push({
         priority: 'high',
-        icon: '??',
+        icon: '⚠️',
         title: 'Negative Net Flow',
-        description: You're spending more than earning (avg: {formatCurrency(avgNet)}/month),
+        description: `You're spending more than earning (avg: ${formatCurrency(avgNet, baseCur)}/month)`,
         action: 'Increase income or reduce expenses',
-        amount: Math.abs(avgNet)
+        amount: Math.abs(avgNet),
       });
     } else if (avgNet > 0) {
       recommendations.push({
         priority: 'low',
-        icon: '??',
+        icon: '✅',
         title: 'Positive Savings Rate',
-        description: You're saving {formatCurrency(avgNet)}/month on average,
+        description: `You're saving ${formatCurrency(avgNet, baseCur)}/month on average`,
         action: 'Keep up the good work and consider investing these savings',
-        amount: avgNet
+        amount: avgNet,
       });
     }
 
@@ -219,14 +223,14 @@ const Insights = (() => {
         return sum + (r.amount / freq);
       }, 0);
 
-    if (monthlyRecurring > summary.total * 0.3) {
+    if (summary.total > 0 && monthlyRecurring > summary.total * 0.3) {
       recommendations.push({
         priority: 'medium',
-        icon: '??',
+        icon: '🔔',
         title: 'High Recurring Expenses',
-        description: Recurring payments account for {((monthlyRecurring / summary.total) * 100).toFixed(0)}% of spending,
+        description: `Recurring payments account for ${((monthlyRecurring / summary.total) * 100).toFixed(0)}% of spending`,
         action: 'Review subscriptions and cancel unused services',
-        amount: monthlyRecurring
+        amount: monthlyRecurring,
       });
     }
 
@@ -267,7 +271,7 @@ const Insights = (() => {
       previous,
       change,
       changePercent,
-      trend: change > 0 ? 'increase' : change < 0 ? 'decrease' : 'stable'
+      trend: change > 0 ? 'increase' : change < 0 ? 'decrease' : 'stable',
     };
   }
 
@@ -279,12 +283,11 @@ const Insights = (() => {
     if (budgets.length === 0) return null;
 
     const scores = budgets.map(b => {
-      const category = Store.getCategories().find(c => c.id === b.categoryId);
-      const txns = Store.getTransactions().filter(t => 
+      const txns = Store.getTransactions().filter(t =>
         t.categoryId === b.categoryId && t.type === 'expense'
       );
       const spent = txns.reduce((sum, t) => sum + t.amount, 0);
-      const usage = Math.min((spent / b.limit) * 100, 100);
+      const usage = Math.min((spent / b.amount) * 100, 100);
       return 100 - usage;
     });
 
@@ -303,9 +306,9 @@ const Insights = (() => {
       category: cat.name,
       categoryId: cat.id,
       amount: cat.total,
-      percentage: ((cat.total / total) * 100).toFixed(1),
+      percentage: total > 0 ? ((cat.total / total) * 100).toFixed(1) : '0.0',
       avgTransaction: (cat.total / cat.count).toFixed(2),
-      transactionCount: cat.count
+      transactionCount: cat.count,
     }));
   }
 
@@ -319,6 +322,6 @@ const Insights = (() => {
     generateRecommendations,
     getComparison,
     getBudgetHealthScore,
-    getTopInsights
+    getTopInsights,
   };
 })();
